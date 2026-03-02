@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>唐人街推理馆·剧本杀 - 好评生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 28px;
+            font-size: 13px;
+        }
+        
+        .shop-name {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            font-size: 18px;
+            margin-bottom: 24px;
+        }
+        
+        .input-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .result-container.show {
+            display: block;
+        }
+        
+        .result-label {
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .review-box {
+            background: #f7f9fc;
+            border: 2px solid #eef2f7;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 110px;
+            white-space: pre-wrap;
+            line-height: 1.65;
+            color: #333;
+            font-size: 14.5px;
+            margin-bottom: 14px;
+        }
+        
+        .word-count {
+            text-align: right;
+            color: #888;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        
+        .copy-btn {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .copy-btn:hover {
+            background: #059669;
+        }
+        
+        .copy-btn.copied {
+            background: #6b7280;
+        }
+        
+        .regenerate-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f59e0b;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        
+        .regenerate-btn:hover {
+            background: #d97706;
+        }
+        
+        .stars {
+            text-align: center;
+            margin-bottom: 18px;
+            font-size: 22px;
+            letter-spacing: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 好评生成器</h1>
+        <div class="shop-name">唐人街推理馆·剧本杀</div>
+        <div class="subtitle">填写信息，一键生成优质好评</div>
+        
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        
+        <div class="input-group">
+            <label for="scriptName">📔 剧本名称</label>
+            <input type="text" id="scriptName" placeholder="比如：《年轮》《窗边的女人》..." autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <label for="dmName">🎭 DM 名称（选填）</label>
+            <input type="text" id="dmName" placeholder="比如：阿凯、小美、老王..." autocomplete="off">
+        </div>
+        
+        <button class="generate-btn" onclick="generateReview()">✨ 生成好评</button>
+        
+        <div class="result-container" id="resultContainer">
+            <div class="result-label">👇 复制以下内容去美团发表：</div>
+            <div class="review-box" id="reviewBox"></div>
+            <div class="word-count" id="wordCount"></div>
+            <button class="copy-btn" id="copyBtn" onclick="copyReview()">📋 一键复制</button>
+            <button class="regenerate-btn" onclick="generateReview()">🔄 换一个版本</button>
+        </div>
+    </div>
+
+    <script>
+        // 生成店铺名：50%概率出现
+        function getShopName() {
+            return Math.random() < 0.5 ? '唐人街推理馆' : '';
+        }
+
+        // 随机概率函数
+        function chance(percent) {
+            return Math.random() < (percent / 100);
+        }
+
+        // 细节元素（10%概率出现）
+        const details = [
+            '停车方便',
+            '有免费零食和水',
+            '房间空调很足',
+            '椅子很舒服',
+            '音乐很有氛围',
+            '灯光效果很好',
+            '剧本印刷清晰',
+            '房间布置用心',
+            '卫生间干净',
+            '等待区很舒适'
+        ];
+
+        function getRandomDetail() {
+            return details[Math.floor(Math.random() * details.length)];
+        }
+
+        // 口语化日期/时间表达
+        function getTimeExpression() {
+            const now = new Date();
+            const hour = now.getHours();
+            const dayOfWeek = now.getDay();
+            
+            let timePart = '';
+            if (hour >= 0 && hour < 6) timePart = '凌晨';
+            else if (hour >= 6 && hour < 12) timePart = '今天上午';
+            else if (hour >= 12 && hour < 18) timePart = '今天下午';
+            else timePart = '今天晚上';
+            
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                if (chance(30)) timePart = '周末';
+            }
+            
+            return timePart;
+        }
+
+        // 基础模板（不带额外元素）
+        const baseTemplates = [
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本很稳，节奏合适。环境干净，体验不错。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》这个本，DM ${dm} 对内容很熟悉，复盘讲得清楚。环境舒适，推荐。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本耐心，新手友好。环境不错，下次再来。`;
+            },
+            (script, dm, shop, time) => {
+                const timePart = time ? `${time} ` : '';
+                return `${timePart}《${script}》，DM ${dm} 节奏把控得好。整体体验满意。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩《${script}》，DM ${dm} 专业，环境舒适。和朋友玩得很开心。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本很稳，全程在线。环境布置得不错，有代入感。队友配合得也好，推凶过程顺利。整体体验不错，推荐给大家。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `第一次来${shop}，` : '第一次来，';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩的《${script}》。DM ${dm} 对剧本很熟悉，复盘讲得明明白白。环境干净舒适，座位宽敞。性价比不错，下次会再来。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》，DM ${dm} 带本节奏合适，不拖沓也不赶。房间布置用心，细节到位。玩完之后和朋友讨论了很久，印象深刻。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本节奏特别稳，全程在线。其中有一段剧情设计得很巧妙，我们盘了很久才想通，很有成就感。环境布置得有代入感，沉浸感强。队友也很给力，大家配合得很好。整体体验非常满意，推荐给喜欢剧本杀的朋友。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》，DM ${dm} 带本节奏把控得刚刚好，不拖沓也不赶。这个本的人物关系设计得很有意思，我们梳理了好半天才理清楚。环境很有氛围，音乐和灯光配合得不错。DM ${dm} 的演绎也到位，有几段我们都看得很投入。玩完之后还在回味，推荐给大家。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩《${script}》，DM ${dm} 带本稳。这个本里有个密室设计得有意思，我们想了很久才解开。环境不错，体验满意。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》，DM ${dm} 熟悉剧本。里面有封信的内容很关键，我们一开始没注意，后来才发现。环境舒适，推荐。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本耐心。这个本的时间线设计得巧妙，需要仔细核对。环境不错，下次再来。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本节奏好。这个本里有个角色的隐藏身份很意外，我们都没猜到。环境有代入感，体验不错。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》，DM ${dm} 专业。里面有个道具很重要，我们一开始没当回事，后来才知道是关键。环境舒适，推荐给大家。`;
+            }
+        ];
+
+        // 口语化模板（20%概率）
+        const colloquialTemplates = [
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `说实话${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本超稳！节奏刚好，不拖沓。环境干净，体验不错，真心推荐。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `讲真${timePart}${shopPart}《${script}》这个本，DM ${dm} 太熟了！复盘讲得明明白白，连细节都抠到了。环境舒适，推荐！`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `来${shop}` : '来';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `被朋友硬拉${timePart}${shopPart}玩《${script}》，本来没抱期望，结果惊喜！DM ${dm} 专业，演绎到位。环境舒适，体验超出预期，会再来。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `说实话${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本节奏特别稳，全程在线！其中有一段剧情设计得太巧妙了，我们盘了快一小时才想通，特别有成就感。真心推荐给喜欢剧本杀的朋友。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `第一次来${shop}，` : '第一次来，';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `讲真${timePart}${shopPart}选了《${script}》这个本。DM ${dm} 对剧本理解得特别透，复盘讲了快半小时，明明白白的。中间有个反转我们完全没想到，太有意思了。已经约了朋友下次再来玩别的本。`;
+            }
+        ];
+
+        // 画面感模板（10%概率）
+        const vividTemplates = [
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本很稳，全程在线！我们一车人盘到很晚，越盘越精神。环境布置得不错，有代入感。队友配合得也好，推凶过程顺利。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》，DM ${dm} 带本节奏合适，不拖沓也不赶。房间布置用心，细节到位。玩完之后和朋友在回去的路上还在讨论，一路聊到家门口，印象深刻。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本节奏特别稳，全程在线！其中有一段剧情设计得太巧妙了，我们盘了快一小时才想通，特别有成就感。有个女生当时直接叫出声了，太有意思了。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `在${shop}` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}玩了《${script}》，DM ${dm} 带本超稳！这个本里有个密室设计得太有意思了，我们想了好久才解开，当时全场都鼓掌了。环境不错，体验满意。`;
+            },
+            (script, dm, shop, time) => {
+                const shopPart = shop ? `${shop}的` : '';
+                const timePart = time ? `${time}${shopPart ? ' ' : ''}` : '';
+                return `${timePart}${shopPart}《${script}》，DM ${dm} 很专业！里面有个反转太精彩了，我们都被惊到了，有个男生手里的笔都掉了。环境干净，推荐给大家。`;
+            }
+        ];
+
+        let currentReview = '';
+
+        function generateReview() {
+            const scriptName = document.getElementById('scriptName').value.trim();
+            const dmName = document.getElementById('dmName').value.trim() || 'DM';
+            
+            if (!scriptName) {
+                alert('请先输入剧本名');
+                return;
+            }
+
+            const shopName = getShopName();
+            const timeExpr = getTimeExpression();
+            
+            let template;
+            if (chance(10)) {
+                // 10%概率：画面感模板
+                template = vividTemplates[Math.floor(Math.random() * vividTemplates.length)];
+            } else if (chance(20)) {
+                // 20%概率：口语化模板
+                template = colloquialTemplates[Math.floor(Math.random() * colloquialTemplates.length)];
+            } else {
+                // 70%概率：基础模板
+                template = baseTemplates[Math.floor(Math.random() * baseTemplates.length)];
+            }
+            
+            let review = template(scriptName, dmName, shopName, timeExpr);
+            
+            // 10%概率加入细节
+            if (chance(10)) {
+                const detail = getRandomDetail();
+                if (review.length < 120) {
+                    review = review.replace(/。$/, '') + `，${detail}。`;
+                } else {
+                    review = review.replace(/。$/, '') + `。${detail}。`;
+                }
+            }
+            
+            currentReview = review;
+            
+            document.getElementById('reviewBox').textContent = currentReview;
+            document.getElementById('wordCount').textContent = `字数：${currentReview.length} 字`;
+            document.getElementById('resultContainer').classList.add('show');
+            document.getElementById('copyBtn').textContent = '📋 一键复制';
+            document.getElementById('copyBtn').classList.remove('copied');
+        }
+
+        function copyReview() {
+            if (!currentReview) return;
+            
+            navigator.clipboard.writeText(currentReview).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '✅ 已复制！去美团粘贴吧';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '📋 一键复制';
+                    btn.classList.remove('copied');
+                }, 3000);
+            }).catch(err => {
+                const textarea = document.createElement('textarea');
+                textarea.value = currentReview;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '✅ 已复制！去美团粘贴吧';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '📋 一键复制';
+                    btn.classList.remove('copied');
+                }, 3000);
+            });
+        }
+
+        document.getElementById('scriptName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('dmName').focus();
+            }
+        });
+
+        document.getElementById('dmName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateReview();
+            }
+        });
+    </script>
+</body>
+</html>
